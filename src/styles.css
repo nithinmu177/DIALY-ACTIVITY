@@ -1,0 +1,83 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.glass {
+  @apply rounded-[8px] border border-white/60 bg-white/60 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08];
+}
+
+.icon-btn {
+  @apply grid size-10 shrink-0 place-items-center rounded-[8px] border border-slate-200 bg-white/70 text-slate-900 transition hover:-translate-y-0.5 hover:bg-white dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20;
+}
+
+.icon-btn.small {
+  @apply size-8;
+}
+
+.primary-btn {
+  @apply inline-grid min-h-10 place-items-center rounded-[8px] bg-slate-950 px-4 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-teal-600 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-amber-300;
+}
+
+.field {
+  @apply min-h-11 w-full rounded-[8px] border border-slate-200 bg-white/80 px-3 text-sm font-semibold outline-none transition focus:border-teal-400 focus:ring-2 focus:ring-teal-400/30 dark:border-white/10 dark:bg-white/10 dark:text-white;
+}
+
+.field option {
+  color: #0f172a;
+}
+
+.habit-row {
+  @apply flex min-h-11 items-center gap-2 rounded-[8px] border border-slate-200 bg-white/70 px-2 py-1 transition hover:border-teal-300 dark:border-white/10 dark:bg-white/[.08];
+}
+
+.check {
+  @apply grid size-8 shrink-0 place-items-center rounded-[8px] border border-slate-300 bg-white text-slate-950 transition dark:border-white/20 dark:bg-white/10 dark:text-white;
+}
+
+.check.checked {
+  @apply border-teal-400 bg-teal-400 text-slate-950 shadow-glow;
+}
+
+.calendar-day {
+  @apply relative flex h-16 min-w-0 flex-col items-start justify-between overflow-hidden rounded-[8px] border border-slate-200 bg-white/55 p-2 text-left transition hover:-translate-y-0.5 dark:border-white/10 dark:bg-white/[.08];
+}
+
+.calendar-day i {
+  @apply absolute inset-x-0 bottom-0 h-2 bg-teal-400;
+}
+
+.calendar-day.selected {
+  @apply border-amber-400 bg-amber-300/25;
+}
+
+.calendar-day.blank {
+  @apply pointer-events-none border-transparent bg-transparent shadow-none dark:border-transparent dark:bg-transparent;
+}
+
+.badge {
+  @apply flex min-h-11 items-center gap-2 rounded-[8px] border border-slate-200 bg-white/55 px-3 text-sm font-bold text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400;
+}
+
+.badge.active {
+  @apply border-amber-300 bg-amber-300/20 text-slate-950 dark:text-white;
+}
+
+.recharts-default-tooltip {
+  border-radius: 8px !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
