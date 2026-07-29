@@ -11,10 +11,10 @@ export function googleClientId() {
 }
 
 export function adminEmails() {
-  return (process.env.ADMIN_EMAILS || "")
+  return ["munithin177@gmail.com", ...(process.env.ADMIN_EMAILS || "")
     .split(",")
     .map(normalizeEmail)
-    .filter(Boolean);
+    .filter(Boolean)];
 }
 
 export function allowedEmails() {
