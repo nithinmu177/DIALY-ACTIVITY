@@ -9,6 +9,8 @@
 
 body {
   margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
 }
 
 button,
@@ -31,10 +33,12 @@ select {
 
 .primary-btn {
   @apply inline-grid min-h-10 place-items-center rounded-[8px] bg-slate-950 px-4 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-teal-600 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-amber-300;
+  overflow-wrap: anywhere;
 }
 
 .field {
   @apply min-h-11 w-full rounded-[8px] border border-slate-200 bg-white/80 px-3 text-sm font-semibold outline-none transition focus:border-teal-400 focus:ring-2 focus:ring-teal-400/30 dark:border-white/10 dark:bg-white/10 dark:text-white;
+  min-width: 0;
 }
 
 .field option {
@@ -42,7 +46,7 @@ select {
 }
 
 .habit-row {
-  @apply flex min-h-11 items-center gap-2 rounded-[8px] border border-slate-200 bg-white/70 px-2 py-1 transition hover:border-teal-300 dark:border-white/10 dark:bg-white/[.08];
+  @apply flex min-h-11 min-w-0 items-center gap-2 rounded-[8px] border border-slate-200 bg-white/70 px-2 py-1 transition hover:border-teal-300 dark:border-white/10 dark:bg-white/[.08];
 }
 
 .check {
@@ -54,7 +58,7 @@ select {
 }
 
 .calendar-day {
-  @apply relative flex h-16 min-w-0 flex-col items-start justify-between overflow-hidden rounded-[8px] border border-slate-200 bg-white/55 p-2 text-left transition hover:-translate-y-0.5 dark:border-white/10 dark:bg-white/[.08];
+  @apply relative flex h-12 min-w-0 flex-col items-start justify-between overflow-hidden rounded-[8px] border border-slate-200 bg-white/55 p-1 text-left text-xs transition hover:-translate-y-0.5 dark:border-white/10 dark:bg-white/[.08] sm:h-16 sm:p-2 sm:text-sm;
 }
 
 .calendar-day i {

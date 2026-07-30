@@ -439,9 +439,9 @@ function App() {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#eef4f0] text-slate-950 transition dark:bg-[#080b12] dark:text-white">
+    <main className="min-h-screen overflow-x-hidden bg-[#eef4f0] text-slate-950 transition dark:bg-[#080b12] dark:text-white">
       <div className="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,.24),transparent_34%),radial-gradient(circle_at_80%_20%,rgba(248,113,113,.18),transparent_28%),linear-gradient(135deg,rgba(255,255,255,.5),transparent)] dark:bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,.18),transparent_34%),radial-gradient(circle_at_80%_20%,rgba(245,158,11,.14),transparent_26%),linear-gradient(135deg,rgba(15,23,42,.8),transparent)]" />
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-3 sm:gap-5 sm:px-6 sm:py-4 lg:px-8">
         <Header auth={auth} dark={dark} setDark={setDark} score={score} level={level} streak={streak} signOut={signOut} syncStatus={syncStatus} />
         <section className="grid gap-5 xl:grid-cols-[1.45fr_.9fr]">
           <div className="flex flex-col gap-5">
@@ -476,15 +476,15 @@ function App() {
 
 function LoginScreen({ authError, dark, googleClientId, onCredential, setDark, syncStatus }) {
   return (
-    <main className="min-h-screen bg-[#eef4f0] text-slate-950 transition dark:bg-[#080b12] dark:text-white">
-      <div className="mx-auto grid min-h-screen w-full max-w-6xl place-items-center px-4 py-8">
-        <section className="grid w-full gap-6 rounded-[8px] border border-white/60 bg-white/70 p-5 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08] md:grid-cols-[1.1fr_.9fr] md:p-8">
+    <main className="min-h-svh overflow-x-hidden bg-[#eef4f0] text-slate-950 transition dark:bg-[#080b12] dark:text-white">
+      <div className="mx-auto grid min-h-svh w-full max-w-6xl place-items-center px-3 py-4 sm:px-4 sm:py-8">
+        <section className="grid w-full gap-5 rounded-[8px] border border-white/60 bg-white/70 p-4 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08] md:grid-cols-[1.1fr_.9fr] md:p-8">
           <div className="flex flex-col justify-between gap-8">
             <div>
               <div className="mb-5 grid size-12 place-items-center rounded-[8px] bg-slate-950 text-teal-300 dark:bg-white dark:text-slate-950">
                 <Zap size={24} />
               </div>
-              <p className="mb-2 text-sm font-bold uppercase tracking-[.18em] text-teal-600 dark:text-teal-300">Ascend Habit OS</p>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-teal-600 dark:text-teal-300 sm:text-sm">Ascend Habit OS</p>
               <h1 className="text-3xl font-black tracking-normal sm:text-5xl">Your habits, synced to your Google account.</h1>
               <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-300">
                 Sign in once and your XP, calendar, custom habits, streaks, and AI reports become personal to your email across phone, tablet, and desktop.
@@ -496,7 +496,7 @@ function LoginScreen({ authError, dark, googleClientId, onCredential, setDark, s
               <Metric label="Progress" value="Saved" />
             </div>
           </div>
-          <div className="flex flex-col justify-center rounded-[8px] border border-slate-200 bg-white/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-6">
+          <div className="flex min-w-0 flex-col justify-center rounded-[8px] border border-slate-200 bg-white/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-black">Sign in</h2>
@@ -565,16 +565,16 @@ function GoogleSignInButton({ clientId, onCredential }) {
 function Header({ auth, dark, setDark, score, level, streak, signOut, syncStatus }) {
   return (
     <header className="flex flex-col gap-3 rounded-[8px] border border-white/50 bg-white/55 p-3 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08] sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <div className="grid size-11 place-items-center rounded-[8px] bg-slate-950 text-teal-300 dark:bg-white dark:text-slate-950">
           <Zap size={22} />
         </div>
-        <div>
+        <div className="min-w-0">
           <h1 className="text-xl font-black tracking-normal sm:text-2xl">Ascend Habit OS</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300">{syncStatus || `Personal dashboard for ${auth.user.email}`}</p>
+          <p className="truncate text-sm text-slate-600 dark:text-slate-300">{syncStatus || `Personal dashboard for ${auth.user.email}`}</p>
         </div>
       </div>
-      <div className="flex items-center gap-2 overflow-x-auto">
+      <div className="flex flex-wrap items-center gap-2">
         {auth.user.picture && <img src={auth.user.picture} alt="" className="size-10 rounded-[8px] border border-white/40" />}
         <Pill icon={Trophy} text={`Level ${level.level}`} />
         <Pill icon={Flame} text={`${streak} day streak`} />
@@ -596,11 +596,11 @@ function Pill({ icon: Icon, text }) {
 
 function Hero({ score, level, totalXp, todayXp, streak }) {
   return (
-    <section className="relative overflow-hidden rounded-[8px] border border-white/50 bg-slate-950 p-5 text-white shadow-panel dark:border-white/10">
+    <section className="relative overflow-hidden rounded-[8px] border border-white/50 bg-slate-950 p-4 text-white shadow-panel dark:border-white/10 sm:p-5">
       <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(20,184,166,.34),transparent_45%,rgba(245,158,11,.22))]" />
       <div className="relative grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
         <div>
-          <p className="mb-2 text-sm font-bold uppercase tracking-[.18em] text-teal-200">Character progression</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-teal-200 sm:text-sm">Character progression</p>
           <h2 className="text-3xl font-black tracking-normal sm:text-5xl">Level up your real life stats.</h2>
           <p className="mt-3 max-w-2xl text-slate-200">Complete habits to gain XP across Health, Discipline, Knowledge, Productivity, and Mindfulness. Every checkmark moves your character sheet forward.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -609,16 +609,16 @@ function Hero({ score, level, totalXp, todayXp, streak }) {
             <Metric label="Streak" value={`${streak}d`} />
           </div>
         </div>
-        <div className="mx-auto grid size-48 place-items-center rounded-full bg-white/10 p-3 shadow-glow">
+        <div className="mx-auto grid size-40 place-items-center rounded-full bg-white/10 p-3 shadow-glow sm:size-48">
           <div className="grid size-full place-items-center rounded-full border-[12px] border-teal-300/80 bg-slate-950 text-center" style={{ background: `conic-gradient(#2dd4bf ${score}%, rgba(255,255,255,.12) 0)` }}>
-            <div className="grid size-32 place-items-center rounded-full bg-slate-950">
+            <div className="grid size-24 place-items-center rounded-full bg-slate-950 sm:size-32">
               <span><strong className="block text-4xl">{score}</strong><small className="text-slate-300">Daily score</small></span>
             </div>
           </div>
         </div>
       </div>
       <div className="relative mt-5">
-        <div className="mb-2 flex justify-between text-sm font-bold"><span>Level {level.level}</span><span>{Math.round(level.progress)}% to next level</span></div>
+        <div className="mb-2 flex flex-wrap justify-between gap-2 text-sm font-bold"><span>Level {level.level}</span><span>{Math.round(level.progress)}% to next level</span></div>
         <div className="h-3 rounded-full bg-white/15"><div className="h-full rounded-full bg-gradient-to-r from-teal-300 via-lime-300 to-amber-300" style={{ width: `${level.progress}%` }} /></div>
       </div>
     </section>
@@ -626,7 +626,7 @@ function Hero({ score, level, totalXp, todayXp, streak }) {
 }
 
 function Metric({ label, value }) {
-  return <div className="rounded-[8px] border border-white/10 bg-white/10 p-3"><p className="text-xs text-slate-300">{label}</p><p className="text-2xl font-black">{value}</p></div>;
+  return <div className="min-w-0 rounded-[8px] border border-white/10 bg-white/10 p-3"><p className="text-xs text-slate-300">{label}</p><p className="truncate text-xl font-black sm:text-2xl">{value}</p></div>;
 }
 
 function Stats({ statScores }) {
@@ -660,7 +660,7 @@ function HabitBoard({ grouped, completedIds, toggleHabit, updateHabit, deleteHab
                   <div key={habit.id} className="habit-row">
                     <button aria-label={`Complete ${habit.title}`} onClick={() => toggleHabit(habit.id)} className={`check ${completedIds.includes(habit.id) ? "checked" : ""}`}>{completedIds.includes(habit.id) && <Check size={16} />}</button>
                     <input value={habit.title} onChange={(event) => updateHabit(habit.id, { title: event.target.value, goal: event.target.value })} className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none" />
-                    <input aria-label={`${habit.title} XP`} type="number" value={habit.xp} onChange={(event) => updateHabit(habit.id, { xp: Number(event.target.value) })} className="w-14 rounded-[8px] border border-slate-200 bg-white/60 px-2 py-1 text-sm font-bold outline-none dark:border-white/10 dark:bg-white/10" />
+                    <input aria-label={`${habit.title} XP`} type="number" value={habit.xp} onChange={(event) => updateHabit(habit.id, { xp: Number(event.target.value) })} className="w-12 shrink-0 rounded-[8px] border border-slate-200 bg-white/60 px-2 py-1 text-sm font-bold outline-none dark:border-white/10 dark:bg-white/10 sm:w-14" />
                     <span className="hidden text-xs font-bold text-slate-500 dark:text-slate-400 sm:block">XP</span>
                     <button aria-label={`Delete ${habit.title}`} onClick={() => deleteHabit(habit.id)} className="icon-btn small"><Trash2 size={15} /></button>
                   </div>
@@ -714,18 +714,18 @@ function CalendarPanel({ habits, history, selectedDate, setSelectedDate }) {
     <section className="glass p-4">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-lg font-black"><CalendarDays size={19} />Calendar</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <button aria-label="Previous month" onClick={() => moveMonth(-1)} className="icon-btn small"><ChevronLeft size={16} /></button>
-          <span className="min-w-32 text-center text-sm font-black">
+          <span className="min-w-28 text-center text-sm font-black sm:min-w-32">
             {displayMonth.toLocaleDateString("en", { month: "long", year: "numeric" })}
           </span>
           <button aria-label="Next month" onClick={() => moveMonth(1)} className="icon-btn small"><ChevronRight size={16} /></button>
         </div>
       </div>
-      <div className="mb-2 grid grid-cols-7 gap-2 text-center text-[11px] font-black uppercase text-slate-500 dark:text-slate-400">
+      <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 sm:gap-2 sm:text-[11px]">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => <span key={day}>{day}</span>)}
       </div>
-      <div className="grid grid-cols-7 gap-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {monthCells.map((day) => day.blank ? (
           <div key={day.key} className="calendar-day blank" />
         ) : (
@@ -788,7 +788,7 @@ function HabitCreator({ newHabit, setNewHabit, addHabit }) {
         <input placeholder="Habit name" value={newHabit.title} onChange={(event) => setNewHabit({ ...newHabit, title: event.target.value })} className="field" />
         <input placeholder="Editable goal" value={newHabit.goal} onChange={(event) => setNewHabit({ ...newHabit, goal: event.target.value })} className="field" />
         <select value={newHabit.stat} onChange={(event) => setNewHabit({ ...newHabit, stat: event.target.value })} className="field">{Object.keys(statColors).map((stat) => <option key={stat}>{stat}</option>)}</select>
-        <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
+        <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <input type="time" value={newHabit.reminder} onChange={(event) => setNewHabit({ ...newHabit, reminder: event.target.value })} className="field" />
           <input type="number" value={newHabit.xp} onChange={(event) => setNewHabit({ ...newHabit, xp: event.target.value })} className="field" />
           <button className="primary-btn" aria-label="Add habit"><Plus size={18} /></button>
@@ -851,7 +851,7 @@ function AdminPanel({ accessList, adminMessage, clientEmail, grantClientAccess, 
           onChange={(event) => setClientEmail(event.target.value)}
           className="field"
         />
-        <button className="primary-btn">Add Access</button>
+        <button className="primary-btn w-full sm:w-auto">Add Access</button>
       </form>
       <div className="grid gap-2">
         {accessList.length ? (

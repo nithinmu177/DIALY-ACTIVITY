@@ -24,7 +24,7 @@ export default async function handler(req, res) {
       isAdmin: isAdminEmail(profile.email)
     };
 
-    if (!isAllowedEmail(user.email)) {
+    if (!(await isAllowedEmail(user.email))) {
       return res.status(403).json({ error: "This email is not approved yet. Ask the admin to add access." });
     }
 

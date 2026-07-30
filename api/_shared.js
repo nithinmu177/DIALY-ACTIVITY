@@ -11,10 +11,10 @@ export function googleClientId() {
 }
 
 export function adminEmails() {
-  return ["munithin177@gmail.com", ...(process.env.ADMIN_EMAILS || "")
+  return [...new Set(["munithin177@gmail.com", ...(process.env.ADMIN_EMAILS || "")
     .split(",")
     .map(normalizeEmail)
-    .filter(Boolean)];
+    .filter(Boolean)])];
 }
 
 export function allowedEmails() {
@@ -28,9 +28,54 @@ export function isAdminEmail(email) {
   return adminEmails().includes(normalizeEmail(email));
 }
 
-export function isAllowedEmail(email) {
+function redisConfig() {
+  return {
+    url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "",
+    token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ""
+  };
+}
+
+export function hasAccessStore() {
+  const { url, token } = redisConfig();
+  return Boolean(url && token);
+}
+
+async function redisCommand(command, ...args) {
+  const { url, token } = redisConfig();
+  if (!url || !token) return null;
+  const encoded = [command, ...args].map((part) => encodeURIComponent(part)).join("/");
+  const response = await fetch(`${url}/${encoded}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || "Access store request failed.");
+  return payload.result;
+}
+
+export async function storedAllowedEmails() {
+  const result = await redisCommand("smembers", "allowed_emails");
+  return Array.isArray(result) ? result.map(normalizeEmail).filter(Boolean).sort() : [];
+}
+
+export async function addAllowedEmail(email) {
   const normalized = normalizeEmail(email);
-  return isAdminEmail(normalized) || allowedEmails().includes(normalized);
+  if (!normalized || !normalized.includes("@")) throw new Error("Enter a valid client email.");
+  await redisCommand("sadd", "allowed_emails", normalized);
+  return storedAllowedEmails();
+}
+
+export async function removeAllowedEmail(email) {
+  await redisCommand("srem", "allowed_emails", normalizeEmail(email));
+  return storedAllowedEmails();
+}
+
+export async function allAllowedEmails() {
+  return [...new Set([...allowedEmails(), ...(await storedAllowedEmails())])].sort();
+}
+
+export async function isAllowedEmail(email) {
+  const normalized = normalizeEmail(email);
+  return isAdminEmail(normalized) || (await allAllowedEmails()).includes(normalized);
 }
 
 export function publicUser(user) {
