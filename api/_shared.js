@@ -30,8 +30,18 @@ export function isAdminEmail(email) {
 
 function redisConfig() {
   return {
-    url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "",
-    token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ""
+    url:
+      process.env.KV_REST_API_URL ||
+      process.env.STORAGE_KV_REST_API_URL ||
+      process.env.KV_REST_API_URL_KV_REST_API_URL ||
+      process.env.UPSTASH_REDIS_REST_URL ||
+      "",
+    token:
+      process.env.KV_REST_API_TOKEN ||
+      process.env.STORAGE_KV_REST_API_TOKEN ||
+      process.env.KV_REST_API_URL_KV_REST_API_TOKEN ||
+      process.env.UPSTASH_REDIS_REST_TOKEN ||
+      ""
   };
 }
 
