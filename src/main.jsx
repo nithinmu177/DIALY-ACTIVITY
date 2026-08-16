@@ -25,20 +25,6 @@ import {
   Trophy,
   Zap
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis
-} from "recharts";
 import "./styles.css";
 
 const todayKey = new Date().toISOString().slice(0, 10);
@@ -893,14 +879,14 @@ function Analytics({ weekly, pieData, days, monthlyCompletion, bestDay, worstDay
     <section className="glass p-4">
       <h2 className="mb-4 flex items-center gap-2 text-lg font-black"><BarChart3 size={19} />Weekly & Monthly Analytics</h2>
       <div className="grid gap-4 xl:grid-cols-2">
-        <ChartCard title="Weekly Completion">
-          <ResponsiveContainer width="100%" height={210}><BarChart data={weekly}><CartesianGrid strokeDasharray="3 3" opacity={0.2} /><XAxis dataKey="label" /><YAxis /><Tooltip /><Bar dataKey="completion" radius={[6, 6, 0, 0]} fill="#14b8a6" /></BarChart></ResponsiveContainer>
+        <ChartCard title="Weekly Completion" chart>
+          <BarChartView data={weekly} />
         </ChartCard>
-        <ChartCard title="Stat Distribution">
-          <ResponsiveContainer width="100%" height={210}><PieChart><Pie data={pieData} dataKey="value" innerRadius={55} outerRadius={82}>{pieData.map((entry) => <Cell key={entry.name} fill={statColors[entry.name]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer>
+        <ChartCard title="Stat Distribution" chart>
+          <PieChartView data={pieData} />
         </ChartCard>
-        <ChartCard title="Monthly Habit Trend">
-          <ResponsiveContainer width="100%" height={210}><LineChart data={days}><CartesianGrid strokeDasharray="3 3" opacity={0.2} /><XAxis dataKey="day" /><YAxis /><Tooltip /><Line type="monotone" dataKey="completion" stroke="#3b82f6" strokeWidth={3} dot={false} /></LineChart></ResponsiveContainer>
+        <ChartCard title="Monthly Habit Trend" chart>
+          <LineChartView data={days} />
         </ChartCard>
         <ChartCard title="Weekly Report">
           <div className="grid gap-2 text-sm">
@@ -918,6 +904,141 @@ function Analytics({ weekly, pieData, days, monthlyCompletion, bestDay, worstDay
       </div>
     </section>
   );
+}
+
+function BarChartView({ data }) {
+  const width = 640;
+  const height = 210;
+  const padding = { top: 18, right: 18, bottom: 34, left: 38 };
+  const plotWidth = width - padding.left - padding.right;
+  const plotHeight = height - padding.top - padding.bottom;
+  const barGap = 14;
+  const barWidth = Math.max(14, (plotWidth - barGap * (data.length - 1)) / Math.max(1, data.length));
+
+  return (
+    <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Weekly completion chart">
+      <ChartGrid width={width} height={height} padding={padding} />
+      {data.map((day, index) => {
+        const value = Math.max(0, Math.min(100, day.completion));
+        const x = padding.left + index * (barWidth + barGap);
+        const barHeight = Math.max(3, (value / 100) * plotHeight);
+        const y = padding.top + plotHeight - barHeight;
+        return (
+          <g key={day.key}>
+            <rect x={x} y={y} width={barWidth} height={barHeight} rx="6" fill="#14b8a6" />
+            <text x={x + barWidth / 2} y={height - 13} textAnchor="middle" className="chart-label">{day.label}</text>
+            <text x={x + barWidth / 2} y={Math.max(12, y - 6)} textAnchor="middle" className="chart-value">{value}%</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function PieChartView({ data }) {
+  const width = 640;
+  const height = 210;
+  const cx = 170;
+  const cy = 99;
+  const radius = 74;
+  const innerRadius = 46;
+  const total = data.reduce((sum, item) => sum + item.value, 0);
+  const visibleData = total > 0 ? data : data.map((item) => ({ ...item, value: 1, empty: true }));
+  const visibleTotal = visibleData.reduce((sum, item) => sum + item.value, 0);
+  let start = -90;
+
+  return (
+    <div className="chart-pie-layout">
+      <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Stat distribution chart">
+        <circle cx={cx} cy={cy} r={radius} className="chart-ring" />
+        {visibleData.map((entry) => {
+          const angle = (entry.value / visibleTotal) * 360;
+          const path = describeDonutArc(cx, cy, radius, innerRadius, start, start + angle);
+          start += angle;
+          return <path key={entry.name} d={path} fill={statColors[entry.name]} opacity={entry.empty ? 0.28 : 0.95} />;
+        })}
+        <text x={cx} y={cy - 4} textAnchor="middle" className="chart-center">{total > 0 ? `${Math.round(total / data.length)}%` : "0%"}</text>
+        <text x={cx} y={cy + 18} textAnchor="middle" className="chart-label">today</text>
+      </svg>
+      <div className="chart-legend">
+        {data.map((entry) => (
+          <span key={entry.name}>
+            <i style={{ background: statColors[entry.name] }} />
+            {entry.name} {entry.value}%
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LineChartView({ data }) {
+  const width = 640;
+  const height = 210;
+  const padding = { top: 18, right: 18, bottom: 34, left: 38 };
+  const plotWidth = width - padding.left - padding.right;
+  const plotHeight = height - padding.top - padding.bottom;
+  const points = data.map((day, index) => {
+    const x = padding.left + (index / Math.max(1, data.length - 1)) * plotWidth;
+    const y = padding.top + plotHeight - (Math.max(0, Math.min(100, day.completion)) / 100) * plotHeight;
+    return { ...day, x, y };
+  });
+  const path = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ");
+
+  return (
+    <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Monthly habit trend chart">
+      <ChartGrid width={width} height={height} padding={padding} />
+      <path d={path} fill="none" stroke="#3b82f6" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      {points.filter((_, index) => index % 5 === 0 || index === points.length - 1).map((point) => (
+        <g key={point.key}>
+          <circle cx={point.x} cy={point.y} r="4" fill="#3b82f6" />
+          <text x={point.x} y={height - 13} textAnchor="middle" className="chart-label">{point.day}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function ChartGrid({ width, height, padding }) {
+  const plotHeight = height - padding.top - padding.bottom;
+  const levels = [0, 25, 50, 75, 100];
+  return (
+    <g>
+      {levels.map((level) => {
+        const y = padding.top + plotHeight - (level / 100) * plotHeight;
+        return (
+          <g key={level}>
+            <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="chart-grid" />
+            <text x={padding.left - 10} y={y + 4} textAnchor="end" className="chart-label">{level}</text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function polarToCartesian(cx, cy, radius, angle) {
+  const radians = ((angle - 90) * Math.PI) / 180;
+  return {
+    x: cx + radius * Math.cos(radians),
+    y: cy + radius * Math.sin(radians)
+  };
+}
+
+function describeDonutArc(cx, cy, outerRadius, innerRadius, startAngle, endAngle) {
+  const outerStart = polarToCartesian(cx, cy, outerRadius, endAngle);
+  const outerEnd = polarToCartesian(cx, cy, outerRadius, startAngle);
+  const innerStart = polarToCartesian(cx, cy, innerRadius, startAngle);
+  const innerEnd = polarToCartesian(cx, cy, innerRadius, endAngle);
+  const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+
+  return [
+    "M", outerStart.x, outerStart.y,
+    "A", outerRadius, outerRadius, 0, largeArc, 0, outerEnd.x, outerEnd.y,
+    "L", innerStart.x, innerStart.y,
+    "A", innerRadius, innerRadius, 0, largeArc, 1, innerEnd.x, innerEnd.y,
+    "Z"
+  ].join(" ");
 }
 
 function AdminPanel({ accessList, adminMessage, clientEmail, grantClientAccess, revokeClientAccess, setClientEmail }) {
@@ -960,14 +1081,25 @@ function AdminPanel({ accessList, adminMessage, clientEmail, grantClientAccess, 
   );
 }
 
-function ChartCard({ title, children }) {
-  return <div className="rounded-[8px] border border-slate-200 bg-white/55 p-3 dark:border-white/10 dark:bg-white/5"><h3 className="mb-2 font-black">{title}</h3>{children}</div>;
+function ChartCard({ title, children, chart = false }) {
+  return (
+    <div className="rounded-[8px] border border-slate-200 bg-white/55 p-3 dark:border-white/10 dark:bg-white/5">
+      <h3 className="mb-2 font-black">{title}</h3>
+      <div className={chart ? "chart-frame" : ""}>{children}</div>
+    </div>
+  );
 }
 
 createRoot(document.getElementById("root")).render(<App />);
 
-if ("serviceWorker" in navigator) {
+if (import.meta.env.DEV && "serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    registrations.forEach((registration) => registration.unregister());
+  });
+} else if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+    navigator.serviceWorker.register("/service-worker.js").then((registration) => {
+      registration.update();
+    }).catch(() => {});
   });
 }
