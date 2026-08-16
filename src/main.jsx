@@ -491,22 +491,22 @@ function App() {
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#eef4f0] text-slate-950 transition dark:bg-[#080b12] dark:text-white">
       <div className="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,.24),transparent_34%),radial-gradient(circle_at_80%_20%,rgba(248,113,113,.18),transparent_28%),linear-gradient(135deg,rgba(255,255,255,.5),transparent)] dark:bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,.18),transparent_34%),radial-gradient(circle_at_80%_20%,rgba(245,158,11,.14),transparent_26%),linear-gradient(135deg,rgba(15,23,42,.8),transparent)]" />
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-3 sm:gap-5 sm:px-6 sm:py-4 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-4 px-3 py-3 sm:gap-5 sm:px-6 sm:py-4 lg:px-8">
         <Header auth={auth} dark={dark} installPrompt={installPrompt} setDark={setDark} score={score} level={level} streak={streak} signOut={signOut} syncStatus={syncStatus} />
         <InstallAppBanner installPrompt={installPrompt} />
-        <section className="grid gap-5 xl:grid-cols-[1.45fr_.9fr]">
-          <div className="flex flex-col gap-5">
+        <section className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,.9fr)]">
+          <div className="flex min-w-0 flex-col gap-5">
             <Hero score={score} level={level} totalXp={totalXp} todayXp={todayXp} streak={streak} />
             <Stats statScores={statScores} />
             <HabitBoard grouped={grouped} completedIds={completedIds} toggleHabit={toggleHabit} updateHabit={updateHabit} deleteHabit={deleteHabit} />
           </div>
-          <aside className="flex flex-col gap-5">
+          <aside className="flex min-w-0 flex-col gap-5">
             <CalendarPanel habits={habits} history={history} selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
             <Challenges badges={badges} score={score} />
             <ReportPanel report={report} generateReport={generateReport} />
           </aside>
         </section>
-        <section className="grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
+        <section className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
           <HabitCreator newHabit={newHabit} setNewHabit={setNewHabit} addHabit={addHabit} />
           <Analytics weekly={weekly} pieData={pieData} days={days} monthlyCompletion={monthlyCompletion} bestDay={bestDay} worstDay={worstDay} todayXp={todayXp} studyHours={studyHours} streak={streak} />
         </section>
@@ -528,8 +528,8 @@ function App() {
 function LoginScreen({ authError, dark, googleClientId, installPrompt, onCredential, setDark, syncStatus }) {
   return (
     <main className="min-h-svh overflow-x-hidden bg-[#eef4f0] text-slate-950 transition dark:bg-[#080b12] dark:text-white">
-      <div className="mx-auto grid min-h-svh w-full max-w-6xl place-items-center px-3 py-4 sm:px-4 sm:py-8">
-        <section className="grid w-full gap-5 rounded-[8px] border border-white/60 bg-white/70 p-4 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08] md:grid-cols-[1.1fr_.9fr] md:p-8">
+      <div className="mx-auto grid min-h-svh w-full max-w-6xl min-w-0 place-items-center px-3 py-4 sm:px-4 sm:py-8">
+        <section className="grid w-full min-w-0 gap-5 rounded-[8px] border border-white/60 bg-white/70 p-4 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08] md:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] md:p-8">
           <div className="flex flex-col justify-between gap-8">
             <div>
               <div className="mb-5 grid size-12 place-items-center rounded-[8px] bg-slate-950 text-teal-300 dark:bg-white dark:text-slate-950">
@@ -616,7 +616,7 @@ function GoogleSignInButton({ clientId, onCredential }) {
 
 function Header({ auth, dark, installPrompt, setDark, score, level, streak, signOut, syncStatus }) {
   return (
-    <header className="flex flex-col gap-3 rounded-[8px] border border-white/50 bg-white/55 p-3 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08] sm:flex-row sm:items-center sm:justify-between">
+    <header className="flex min-w-0 flex-col gap-3 rounded-[8px] border border-white/50 bg-white/55 p-3 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08] sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
         <div className="grid size-11 place-items-center rounded-[8px] bg-slate-950 text-teal-300 dark:bg-white dark:text-slate-950">
           <Zap size={22} />
@@ -626,7 +626,7 @@ function Header({ auth, dark, installPrompt, setDark, score, level, streak, sign
           <p className="truncate text-sm text-slate-600 dark:text-slate-300">{syncStatus || `Personal dashboard for ${auth.user.email}`}</p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         {auth.user.picture && <img src={auth.user.picture} alt="" className="size-10 rounded-[8px] border border-white/40" />}
         <Pill icon={Trophy} text={`Level ${level.level}`} />
         <Pill icon={Flame} text={`${streak} day streak`} />
@@ -696,10 +696,10 @@ function Hero({ score, level, totalXp, todayXp, streak }) {
             <Metric label="Streak" value={`${streak}d`} />
           </div>
         </div>
-        <div className="mx-auto grid size-40 place-items-center rounded-full bg-white/10 p-3 shadow-glow sm:size-48">
+        <div className="mx-auto grid size-36 place-items-center rounded-full bg-white/10 p-2 shadow-glow min-[380px]:size-40 min-[380px]:p-3 sm:size-48">
           <div className="grid size-full place-items-center rounded-full border-[12px] border-teal-300/80 bg-slate-950 text-center" style={{ background: `conic-gradient(#2dd4bf ${score}%, rgba(255,255,255,.12) 0)` }}>
-            <div className="grid size-24 place-items-center rounded-full bg-slate-950 sm:size-32">
-              <span><strong className="block text-4xl">{score}</strong><small className="text-slate-300">Daily score</small></span>
+            <div className="grid size-20 place-items-center rounded-full bg-slate-950 min-[380px]:size-24 sm:size-32">
+              <span><strong className="block text-3xl min-[380px]:text-4xl">{score}</strong><small className="text-slate-300">Daily score</small></span>
             </div>
           </div>
         </div>
@@ -718,7 +718,7 @@ function Metric({ label, value }) {
 
 function Stats({ statScores }) {
   return (
-    <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <section className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {Object.entries(statScores).map(([name, value]) => (
         <div key={name} className="glass p-4">
           <div className="mb-3 flex items-center justify-between"><span className="font-bold">{name}</span><span className="text-sm font-black" style={{ color: statColors[name] }}>{value}</span></div>
@@ -736,7 +736,7 @@ function HabitBoard({ grouped, completedIds, toggleHabit, updateHabit, deleteHab
         <h2 className="text-xl font-black">Daily Habits</h2>
         <span className="rounded-[8px] bg-teal-500 px-3 py-1 text-sm font-black text-white">{completedIds.length} done</span>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         {Object.entries(grouped).map(([category, habits]) => {
           const Icon = categoryIcons[category] || Sparkles;
           return (
@@ -798,7 +798,7 @@ function CalendarPanel({ habits, history, selectedDate, setSelectedDate }) {
   }
 
   return (
-    <section className="glass p-4">
+    <section className="glass min-w-0 p-4">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-lg font-black"><CalendarDays size={19} />Calendar</h2>
         <div className="flex flex-wrap items-center justify-end gap-2">

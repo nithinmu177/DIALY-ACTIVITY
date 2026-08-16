@@ -3,20 +3,53 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  width: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-width: 320px;
+  width: 100%;
   overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  overflow-x: clip;
+}
+
+main,
+section,
+aside,
+header,
+form,
+.glass {
+  max-width: 100%;
 }
 
 button,
 input,
 select {
   font: inherit;
+}
+
+button {
+  max-width: 100%;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
 }
 
 .glass {
@@ -84,4 +117,26 @@ select {
 .recharts-default-tooltip {
   border-radius: 8px !important;
   border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+
+.recharts-responsive-container,
+.recharts-wrapper,
+.recharts-surface {
+  max-width: 100% !important;
+}
+
+@media (max-width: 380px) {
+  h1,
+  h2 {
+    overflow-wrap: anywhere;
+  }
+
+  .primary-btn {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .calendar-day {
+    min-height: 3rem;
+  }
 }
