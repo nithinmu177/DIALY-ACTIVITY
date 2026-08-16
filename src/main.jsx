@@ -123,8 +123,14 @@ function loadAuth() {
 function useInstallPrompt() {
   const [promptEvent, setPromptEvent] = useState(null);
   const [installed, setInstalled] = useState(() => window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone);
+  const [platform, setPlatform] = useState("desktop");
 
   useEffect(() => {
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    const isIos = /iphone|ipad|ipod/.test(userAgent);
+    const isAndroid = /android/.test(userAgent);
+    setPlatform(isIos ? "ios" : isAndroid ? "android" : "desktop");
+
     function handleBeforeInstallPrompt(event) {
       event.preventDefault();
       setPromptEvent(event);
@@ -155,7 +161,8 @@ function useInstallPrompt() {
   return {
     canInstall: Boolean(promptEvent) && !installed,
     installed,
-    install
+    install,
+    platform
   };
 }
 
@@ -641,7 +648,15 @@ function Header({ auth, dark, installPrompt, setDark, score, level, streak, sign
 }
 
 function InstallAppBanner({ compact = false, installPrompt }) {
-  if (!installPrompt.canInstall) return null;
+  if (installPrompt.installed) return null;
+
+  const helpText = installPrompt.canInstall
+    ? "Tap Install to add the app to your home screen."
+    : installPrompt.platform === "ios"
+      ? "Tap Share in Safari, then Add to Home Screen."
+      : installPrompt.platform === "android"
+        ? "Open this site in Chrome, then use the menu and Install app."
+        : "Use Chrome or Edge, then install from the address bar or browser menu.";
 
   return (
     <section className={`glass flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between ${compact ? "mt-0" : ""}`}>
@@ -651,12 +666,12 @@ function InstallAppBanner({ compact = false, installPrompt }) {
         </div>
         <div className="min-w-0">
           <p className="font-black">Install Ascend on your phone</p>
-          <p className="text-sm text-slate-600 dark:text-slate-300">Open it from your home screen with full-screen mobile app styling.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">{helpText}</p>
         </div>
       </div>
-      <button type="button" onClick={installPrompt.install} className="primary-btn w-full sm:w-auto">
+      <button type="button" onClick={installPrompt.install} disabled={!installPrompt.canInstall} className="primary-btn w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
         <Download size={17} />
-        Install
+        {installPrompt.canInstall ? "Install" : "Use Browser Menu"}
       </button>
     </section>
   );
