@@ -11,12 +11,14 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Download,
   Flame,
   LogOut,
   Moon,
   Plus,
   Shield,
   Sparkles,
+  Smartphone,
   Sun,
   Target,
   Trash2,
@@ -118,6 +120,45 @@ function loadAuth() {
   }
 }
 
+function useInstallPrompt() {
+  const [promptEvent, setPromptEvent] = useState(null);
+  const [installed, setInstalled] = useState(() => window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone);
+
+  useEffect(() => {
+    function handleBeforeInstallPrompt(event) {
+      event.preventDefault();
+      setPromptEvent(event);
+    }
+
+    function handleInstalled() {
+      setInstalled(true);
+      setPromptEvent(null);
+    }
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleInstalled);
+
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", handleInstalled);
+    };
+  }, []);
+
+  async function install() {
+    if (!promptEvent) return;
+    promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice.outcome === "accepted") setInstalled(true);
+    setPromptEvent(null);
+  }
+
+  return {
+    canInstall: Boolean(promptEvent) && !installed,
+    installed,
+    install
+  };
+}
+
 function seedHistory(habits) {
   const history = {};
   for (let i = 34; i >= 1; i -= 1) {
@@ -140,6 +181,7 @@ function levelFromXp(xp) {
 }
 
 function App() {
+  const installPrompt = useInstallPrompt();
   const initial = loadState();
   const savedAuth = loadAuth();
   const [auth, setAuth] = useState(savedAuth);
@@ -431,6 +473,7 @@ function App() {
         authError={authError}
         dark={dark}
         googleClientId={googleClientId}
+        installPrompt={installPrompt}
         onCredential={handleGoogleCredential}
         setDark={setDark}
         syncStatus={syncStatus}
@@ -442,7 +485,8 @@ function App() {
     <main className="min-h-screen overflow-x-hidden bg-[#eef4f0] text-slate-950 transition dark:bg-[#080b12] dark:text-white">
       <div className="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,.24),transparent_34%),radial-gradient(circle_at_80%_20%,rgba(248,113,113,.18),transparent_28%),linear-gradient(135deg,rgba(255,255,255,.5),transparent)] dark:bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,.18),transparent_34%),radial-gradient(circle_at_80%_20%,rgba(245,158,11,.14),transparent_26%),linear-gradient(135deg,rgba(15,23,42,.8),transparent)]" />
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-3 sm:gap-5 sm:px-6 sm:py-4 lg:px-8">
-        <Header auth={auth} dark={dark} setDark={setDark} score={score} level={level} streak={streak} signOut={signOut} syncStatus={syncStatus} />
+        <Header auth={auth} dark={dark} installPrompt={installPrompt} setDark={setDark} score={score} level={level} streak={streak} signOut={signOut} syncStatus={syncStatus} />
+        <InstallAppBanner installPrompt={installPrompt} />
         <section className="grid gap-5 xl:grid-cols-[1.45fr_.9fr]">
           <div className="flex flex-col gap-5">
             <Hero score={score} level={level} totalXp={totalXp} todayXp={todayXp} streak={streak} />
@@ -474,7 +518,7 @@ function App() {
   );
 }
 
-function LoginScreen({ authError, dark, googleClientId, onCredential, setDark, syncStatus }) {
+function LoginScreen({ authError, dark, googleClientId, installPrompt, onCredential, setDark, syncStatus }) {
   return (
     <main className="min-h-svh overflow-x-hidden bg-[#eef4f0] text-slate-950 transition dark:bg-[#080b12] dark:text-white">
       <div className="mx-auto grid min-h-svh w-full max-w-6xl place-items-center px-3 py-4 sm:px-4 sm:py-8">
@@ -495,6 +539,7 @@ function LoginScreen({ authError, dark, googleClientId, onCredential, setDark, s
               <Metric label="Device Sync" value="Online" />
               <Metric label="Progress" value="Saved" />
             </div>
+            <InstallAppBanner installPrompt={installPrompt} compact />
           </div>
           <div className="flex min-w-0 flex-col justify-center rounded-[8px] border border-slate-200 bg-white/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
@@ -562,7 +607,7 @@ function GoogleSignInButton({ clientId, onCredential }) {
   return <div id="google-signin-button" className="min-h-11" />;
 }
 
-function Header({ auth, dark, setDark, score, level, streak, signOut, syncStatus }) {
+function Header({ auth, dark, installPrompt, setDark, score, level, streak, signOut, syncStatus }) {
   return (
     <header className="flex flex-col gap-3 rounded-[8px] border border-white/50 bg-white/55 p-3 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-white/[.08] sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
@@ -579,6 +624,11 @@ function Header({ auth, dark, setDark, score, level, streak, signOut, syncStatus
         <Pill icon={Trophy} text={`Level ${level.level}`} />
         <Pill icon={Flame} text={`${streak} day streak`} />
         <Pill icon={Activity} text={`${score}/100`} />
+        {installPrompt.canInstall && (
+          <button aria-label="Install mobile app" onClick={installPrompt.install} className="icon-btn">
+            <Download size={18} />
+          </button>
+        )}
         <button aria-label="Toggle color mode" onClick={() => setDark(!dark)} className="icon-btn">
           {dark ? <Sun size={18} /> : <Moon size={18} />}
         </button>
@@ -587,6 +637,28 @@ function Header({ auth, dark, setDark, score, level, streak, signOut, syncStatus
         </button>
       </div>
     </header>
+  );
+}
+
+function InstallAppBanner({ compact = false, installPrompt }) {
+  if (!installPrompt.canInstall) return null;
+
+  return (
+    <section className={`glass flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between ${compact ? "mt-0" : ""}`}>
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="grid size-10 shrink-0 place-items-center rounded-[8px] bg-teal-400 text-slate-950">
+          <Smartphone size={19} />
+        </div>
+        <div className="min-w-0">
+          <p className="font-black">Install Ascend on your phone</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">Open it from your home screen with full-screen mobile app styling.</p>
+        </div>
+      </div>
+      <button type="button" onClick={installPrompt.install} className="primary-btn w-full sm:w-auto">
+        <Download size={17} />
+        Install
+      </button>
+    </section>
   );
 }
 
@@ -878,3 +950,9 @@ function ChartCard({ title, children }) {
 }
 
 createRoot(document.getElementById("root")).render(<App />);
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+  });
+}
